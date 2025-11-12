@@ -1,0 +1,84 @@
+<div class="app-container">
+    <app-logo-card></app-logo-card>
+    <form [formGroup]="form" (ngSubmit)="submitForm()">
+        <mat-card appearance="raised">
+            <mat-card-header>
+                <mat-card-title>Registrace dítěte na akci</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+                @if (isLoading()) {
+                    <div class="loading-spinner-container">
+                        <mat-progress-spinner [diameter]="50" strokeWidth="5" mode="indeterminate"></mat-progress-spinner>
+                    </div>
+                } @else if (isInvalid()) {
+                    <h2>Neplatný nebo expirovaný odkaz</h2>
+                    <p>Litujeme, ověřovací odkaz je neplatný nebo již vypršel. Zkuste prosím Váš e-mail zadat ještě jendou.</p>
+                    <button mat-raised-button color="primary" routerLink="/">Zpět</button>
+                } @else if (data()?.events?.length === 0) {
+                    <h2>Žádné dostupné akce</h2>
+                    <p>V současné době nejsou k dispozici žádné akce pro registraci. Prosím, zkuste to později.</p>
+                    <button mat-raised-button color="primary" routerLink="/">Zpět</button>
+                } @else {
+                    <div class="form-fields-wrapper">
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Vyberte akci</mat-label>
+                            <mat-select formControlName="eventId">
+                                @for (event of (data()?.events); track event.id) {
+                                    <mat-option [value]="event.id">
+                                        {{ getEventDisplayName(event) }}
+                                    </mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+
+                        @if (data()?.children?.length === 0) {
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-label>Napište jméno dítěte</mat-label>
+                                <input matInput formControlName="childName" type="text" required>
+                                @if (childName!.hasError('required')) {
+                                    <mat-error>
+                                        Jméno dítěte je <strong>povinné</strong>
+                                    </mat-error>
+                                }
+                            </mat-form-field>
+                        } @else {
+                            <mat-form-field appearance="outline" class="full-width">
+                                <mat-label>Vyberte dítě</mat-label>
+                                <mat-select formControlName="childId">
+                                    @for (child of (data()?.children); track child.id) {
+                                        <mat-option
+                                            [value]="child.id"
+                                            [disabled]="this.checkMemberAlreadyRegistered(eventId?.value, child.id)"
+                                        >
+                                            {{ child.name }}
+                                            @if (this.checkMemberAlreadyRegistered(eventId?.value, child.id)) {
+                                                <span> (přihláška již odeslána)</span>
+                                            }
+                                        </mat-option>
+                                    }
+                                </mat-select>
+                                @if (childId!.hasError('required')) {
+                                    <mat-error>
+                                        Toto pole je povinné
+                                    </mat-error>
+                                }
+                            </mat-form-field>
+                        }
+                    </div>
+                }
+            </mat-card-content>
+            @if (data() && data()!.events!.length > 0) {
+                <mat-card-actions>
+                    <button matButton (click)="backToEmail()">Zpět</button>
+                    <button matButton="filled" type="submit" [disabled]="form.invalid || isLoading()" class="fixed-width">
+                        @if (!isInvalid() && !isLoading()) {
+                            Odeslat přihlášku
+                        } @else if (isLoading()) {
+                            <mat-progress-spinner [diameter]="20" strokeWidth="5" mode="indeterminate"></mat-progress-spinner>
+                        }
+                    </button>
+                </mat-card-actions>
+            }
+        </mat-card>
+    </form>
+</div>

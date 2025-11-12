@@ -1,0 +1,57 @@
+<div class="app-container">
+    <app-logo-card></app-logo-card>
+    <form [formGroup]="emailForm" (ngSubmit)="submitForm()">
+        <mat-card appearance="raised">
+            <mat-card-header>
+                <mat-card-title>Registrace na akci</mat-card-title>
+            </mat-card-header>
+
+            <mat-card-content>
+                @if (!emailSent()) {
+                    <p class="description">
+                        Zadejte svůj email. Na zadanou adresu vám zašleme odkaz s&nbsp;ověřovacím kódem.
+                        Po kliknutí na tento odkaz se otevře přihláška na akci.
+                    </p>
+
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Email</mat-label>
+                        <input matInput formControlName="email" type="email" required>
+                        @if (emailForm.get('email')!.hasError('required')) {
+                            <mat-error>
+                                Email je povinný
+                            </mat-error>
+                        } @else if (emailForm.get('email')!.hasError('email')) {
+                            <mat-error>
+                                Zadejte platný email
+                            </mat-error>
+                        }
+                    </mat-form-field>
+                } @else {
+                    <h2 class="icon-heading">
+                        Ověřovací email odeslán
+                        <mat-icon color="blue" fontIcon="check_circle"></mat-icon>
+                    </h2>
+                    <p class="description">
+                        Na vámi zadanou emailovou adresu jsme odeslali ověřovací odkaz.
+                        Prosím, zkontrolujte svou emailovou schránku (včetně složky spam) a klikněte na odkaz pro pokračování v registraci.
+                    </p>
+                }
+            </mat-card-content>
+            <mat-card-actions>
+                @if (!emailSent()) {
+                    <button matButton="filled" color="primary" type="submit" [disabled]="emailForm.invalid || isSubmitting()">
+                        @if (!isSubmitting()) {
+                            Odeslat ověřovací email
+                        } @else {
+                            <mat-progress-spinner [diameter]="20" strokeWidth="5" mode="indeterminate"></mat-progress-spinner>
+                        }
+                    </button>
+                } @else {
+                    <button matButton color="primary" (click)="backToEmail()">
+                        Zpět na zadání emailu
+                    </button>
+                }
+            </mat-card-actions>
+        </mat-card>
+    </form>
+</div>

@@ -1,0 +1,22 @@
+.logo-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+
+    .logo-image {
+        height: 3rem;
+    }
+
+    .org-name {
+        font-size: 1.75rem;
+        color: #333;
+        font-family: Montserrat, Arial, Helvetica, sans-serif;
+
+        @media (width < 400px) {
+            font-size: 1.3rem;
+            line-height: 1.5rem;
+        }
+    }
+}

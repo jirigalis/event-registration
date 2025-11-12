@@ -1,1 +1,25 @@
 /* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+html {
+    --mat-sys-primary: #5b7742;
+}
+
+.app-container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 6rem 10rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    @media (width < 1024px) {
+        padding: 2rem;
+    }
+
+    @media (width < 640px) {
+        padding: 1rem;
+    }
+}
